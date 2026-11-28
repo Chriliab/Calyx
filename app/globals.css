@@ -4,7 +4,7 @@
 
 /* Theme tokens as RGB channels, so Tailwind opacity modifiers work (e.g. bg-accent/15). */
 :root {
-  color-scheme: light;
+  color-scheme: only light;
   --color-canvas: 247 247 251;    /* #F7F7FB */
   --color-surface: 255 255 255;   /* #FFFFFF */
   --color-ink: 22 19 43;          /* #16132B */
