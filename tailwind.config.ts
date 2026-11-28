@@ -22,6 +22,7 @@ const config: Config = {
         field: token("field"),
         accent: token("accent"),
         "on-accent": token("on-accent"),
+        danger: token("danger"),
       },
       fontFamily: {
         sans: ["var(--font-sans)", ...defaultTheme.fontFamily.sans],

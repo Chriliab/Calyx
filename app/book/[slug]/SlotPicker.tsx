@@ -1,5 +1,5 @@
 "use client";
-import { BookingForm } from "./BookingForm";
+
 import { useState } from "react";
 import {
   groupSlotsByDay,
@@ -7,8 +7,12 @@ import {
   weekRangeUtc,
   type SlotDTO,
 } from "@/lib/display";
+import { BookingForm } from "./BookingForm";
 
 const MAX_WEEKS_AHEAD = 8;
+
+const WEEK_BUTTON =
+  "rounded-md border border-line px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:bg-surface disabled:pointer-events-none disabled:opacity-40";
 
 type Props = {
   slug: string;
@@ -56,77 +60,89 @@ export function SlotPicker({ slug, timezone, initialSlots }: Props) {
     .find(({ slot }) => slot.startsAt === selected);
 
   return (
-    <section>
-      <div className="mb-6 flex items-center justify-between">
+    <section aria-labelledby="slot-picker-title">
+      <h2
+        id="slot-picker-title"
+        className="text-xl font-semibold tracking-tight text-ink"
+      >
+        Choose a time
+      </h2>
+      <p className="mt-1 text-sm text-muted">All times are in {timezone}.</p>
+
+      <div className="mt-6 flex items-center justify-between gap-4">
         <button
           type="button"
           onClick={() => goToWeek(weekOffset - 1)}
           disabled={weekOffset === 0 || isLoading}
-          className="rounded-md border border-neutral-700 px-3 py-1.5 text-sm disabled:opacity-40"
+          className={WEEK_BUTTON}
         >
           ← Previous
         </button>
 
-        <span className="text-sm font-medium">
+        <p aria-live="polite" className="text-center text-sm font-medium text-ink">
           {weekLabel(timezone, weekOffset)}
-        </span>
+        </p>
 
         <button
           type="button"
           onClick={() => goToWeek(weekOffset + 1)}
           disabled={weekOffset >= MAX_WEEKS_AHEAD || isLoading}
-          className="rounded-md border border-neutral-700 px-3 py-1.5 text-sm disabled:opacity-40"
+          className={WEEK_BUTTON}
         >
           Next →
         </button>
       </div>
 
-      <p className="mb-6 text-sm text-neutral-500">
-        All times shown in {timezone}
-      </p>
-
       {error && (
-        <p className="mb-6 text-sm text-red-400" role="alert">
+        <p
+          role="alert"
+          className="mt-6 rounded-md border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger"
+        >
           {error}
         </p>
       )}
 
-      {isLoading && <p className="text-sm text-neutral-500">Loading…</p>}
+      <div
+        aria-busy={isLoading}
+        inert={isLoading}
+        className={`mt-8 space-y-8 transition-opacity ${isLoading ? "opacity-50" : ""}`}
+      >
+        {days.length === 0 ? (
+          <p className="rounded-lg border border-dashed border-line px-6 py-10 text-center text-sm text-muted">
+            No open times this week.
+            {weekOffset < MAX_WEEKS_AHEAD && " Try the next week."}
+          </p>
+        ) : (
+          days.map((day) => (
+            <div key={day.key}>
+              <h3 className="mb-3 text-sm font-medium text-ink">{day.heading}</h3>
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+                {day.slots.map((slot) => {
+                  const isSelected = selected === slot.startsAt;
 
-      {!isLoading && days.length === 0 && (
-        <p className="text-sm text-neutral-500">
-          No available times this week.
-        </p>
-      )}
-
-      {!isLoading &&
-        days.map((day) => (
-          <div key={day.key} className="mb-8">
-            <h2 className="mb-3 text-sm font-medium text-neutral-300">
-              {day.heading}
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              {day.slots.map((slot) => (
-                <button
-                  key={slot.startsAt}
-                  type="button"
-                  aria-pressed={selected === slot.startsAt}
-                  onClick={() => setSelected(slot.startsAt)}
-                  className={`rounded-md border px-4 py-2 text-sm transition ${
-                    selected === slot.startsAt
-                      ? "border-blue-500 bg-blue-600 text-white"
-                      : "border-neutral-700 hover:border-neutral-500"
-                  }`}
-                >
-                  {slot.label}
-                </button>
-              ))}
+                  return (
+                    <button
+                      key={slot.startsAt}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => setSelected(slot.startsAt)}
+                      className={`rounded-md border px-3 py-2.5 text-sm font-medium tabular-nums transition-colors ${
+                        isSelected
+                          ? "border-accent bg-accent text-on-accent"
+                          : "border-line bg-surface text-ink hover:border-accent"
+                      }`}
+                    >
+                      {slot.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        ))}
+          ))
+        )}
+      </div>
 
       {selectedSlot && (
-             
         <BookingForm
           slug={slug}
           startsAt={selectedSlot.slot.startsAt}
@@ -134,6 +150,6 @@ export function SlotPicker({ slug, timezone, initialSlots }: Props) {
           time={selectedSlot.slot.label}
         />
       )}
-      </section>
-    );
+    </section>
+  );
 }

@@ -13,6 +13,7 @@
   --color-field: 141 137 166;     /* #8D89A6 */
   --color-accent: 32 121 63;      /* #20793F */
   --color-on-accent: 255 255 255; /* #FFFFFF */
+  --color-danger: 180 35 24;      /* #B42318 */
 }
 
 :root[data-theme="dark"] {
@@ -25,6 +26,7 @@
   --color-field: 107 102 148;     /* #6B6694 */
   --color-accent: 76 211 123;     /* #4CD37B */
   --color-on-accent: 17 14 36;    /* #110E24 */
+  --color-danger: 249 112 102;    /* #F97066 */
 }
 
 body {
