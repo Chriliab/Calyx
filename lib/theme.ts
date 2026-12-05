@@ -1,6 +1,9 @@
 export const THEME_STORAGE_KEY = "calyx-theme";
 export type Theme = "light" | "dark";
 
+/** What the person chose: a fixed theme, or "system" to follow their device. */
+export type ThemePreference = Theme | "system";
+
 /**
  * Runs in <head> before the first paint, so the page never flashes the wrong theme.
  * A saved choice wins; otherwise the operating system decides, and keeps deciding live.
@@ -20,10 +23,12 @@ export const themeScript = `(function () {
   }
 
   function apply() {
-    document.documentElement.dataset.theme =
-      saved() || (media.matches ? "dark" : "light");
+    var preference = saved();
+    var root = document.documentElement;
+    root.dataset.themePreference = preference || "system";
+    root.dataset.theme = preference || (media.matches ? "dark" : "light");
   }
-
+  
   apply();
   media.addEventListener("change", function () {
     if (!saved()) apply();
