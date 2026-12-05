@@ -4,6 +4,7 @@ import { auth } from "@clerk/nextjs/server";
 import { getConsultantForUser } from "@/server/consultants";
 import { getUpcomingBookings } from "@/server/dashboard";
 import { BookingList } from "./BookingList";
+import { ThemeSwitch } from "@/components/ThemeSwitch";
 
 export default async function DashboardPage() {
   // Second gate: never rely on the proxy alone.
@@ -52,6 +53,21 @@ export default async function DashboardPage() {
         </h2>
         <div className="mt-6">
           <BookingList bookings={bookings} timezone={consultant.timezone} />
+        </div>
+      </section>
+      
+      <section
+        aria-labelledby="appearance-title"
+        className="mt-12 border-t border-line pt-10"
+      >
+        <h2
+          id="appearance-title"
+          className="text-xl font-semibold tracking-tight text-ink"
+        >
+          Appearance
+        </h2>
+        <div className="mt-6">
+          <ThemeSwitch />
         </div>
       </section>
     </main>
