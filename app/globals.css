@@ -29,6 +29,23 @@
   --color-danger: 249 112 102;    /* #F97066 */
 }
 
+/* Clerk's sign-in card and account menu, drawn with Calyx's tokens.
+   They follow the tokens, so they switch with the theme automatically. */
+:root {
+  --clerk-color-primary: rgb(var(--color-accent));
+  --clerk-color-primary-foreground: rgb(var(--color-on-accent));
+  --clerk-color-background: rgb(var(--color-surface));
+  --clerk-color-foreground: rgb(var(--color-ink));
+  --clerk-color-muted-foreground: rgb(var(--color-muted));
+  --clerk-color-input: rgb(var(--color-canvas));
+  --clerk-color-input-foreground: rgb(var(--color-ink));
+  --clerk-color-neutral: rgb(var(--color-ink));
+  --clerk-color-border: rgb(var(--color-line));
+  --clerk-color-danger: rgb(var(--color-danger));
+  --clerk-color-ring: rgb(var(--color-accent));
+  --clerk-font-family: var(--font-sans);
+}
+
 body {
   background-color: rgb(var(--color-canvas));
   color: rgb(var(--color-ink));
