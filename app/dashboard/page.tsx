@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
-import { UserButton } from "@clerk/nextjs";
 import { getConsultantForUser } from "@/server/consultants";
 import { getUpcomingBookings } from "@/server/dashboard";
 import { BookingList } from "./BookingList";
@@ -13,41 +12,48 @@ export default async function DashboardPage() {
 
   const consultant = await getConsultantForUser(userId);
 
-  return (
-    <main className="mx-auto max-w-2xl px-6 py-12">
-      <header className="mb-10 flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Dashboard</h1>
-        <UserButton />
-      </header>
-
-      {consultant ? (
-        <>
-          <section className="mb-10">
-            <p className="text-lg">Signed in as {consultant.name}</p>
-            <p className="mt-2 text-sm text-neutral-400">
-              Your booking page:{" "}
-              <Link
-                href={`/book/${consultant.slug}`}
-                className="text-blue-400 underline"
-              >
-                /book/{consultant.slug}
-              </Link>
-            </p>
-          </section>
-
-          <section>
-            <h2 className="mb-4 text-lg font-medium">Upcoming bookings</h2>
-            <BookingList
-              bookings={await getUpcomingBookings(userId)}
-              timezone={consultant.timezone}
-            />
-          </section>
-        </>
-      ) : (
-        <p className="text-neutral-400">
+  if (!consultant) {
+    return (
+      <main className="mx-auto w-full max-w-3xl px-6 pb-20 pt-10">
+        <h1 className="text-3xl font-semibold tracking-tight text-ink">Dashboard</h1>
+        <p className="mt-8 rounded-lg border border-dashed border-line px-6 py-10 text-center text-sm text-muted">
           Your account isn&apos;t linked to a consultant profile yet.
         </p>
-      )}
+      </main>
+    );
+  }
+
+  const bookings = await getUpcomingBookings(userId);
+
+  return (
+    <main className="mx-auto w-full max-w-3xl px-6 pb-20 pt-10">
+      <header className="border-b border-line pb-8">
+        <p className="text-sm font-medium text-accent">Dashboard</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink">
+          {consultant.name}
+        </h1>
+        <p className="mt-3 text-sm text-muted">
+          Your booking page:{" "}
+          <Link
+            href={`/book/${consultant.slug}`}
+            className="font-medium text-accent underline-offset-4 hover:underline"
+          >
+            /book/{consultant.slug}
+          </Link>
+        </p>
+      </header>
+
+      <section aria-labelledby="upcoming-title" className="mt-10">
+        <h2
+          id="upcoming-title"
+          className="text-xl font-semibold tracking-tight text-ink"
+        >
+          Upcoming bookings
+        </h2>
+        <div className="mt-6">
+          <BookingList bookings={bookings} timezone={consultant.timezone} />
+        </div>
+      </section>
     </main>
   );
 }
