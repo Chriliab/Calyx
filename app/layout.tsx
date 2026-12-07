@@ -18,8 +18,16 @@ const serif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
   title: "Calyx",
-  description: "Booking made simple for freelance consultants.",
+  description: "Paid consultation calls with a project intake form, for freelance consultants.",
+  openGraph: {
+    title: "Calyx: know the project before the call.",
+    description: "Paid consultation calls with a project intake form, for freelance consultants.",
+    siteName: "Calyx",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
