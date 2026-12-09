@@ -7,7 +7,7 @@ import {
   clientConfirmationEmail,
   consultantNotificationEmail,
 }from "@/lib/emails/booking-confirmed";
-
+import { googleCalendarUrl, icsFile, type CalendarEvent } from "@/lib/calendar";
 
 import type Stripe from "stripe";
 
@@ -159,6 +159,7 @@ async function sendBookingEmails(bookingId: string): Promise<void> {
     where: { id: bookingId },
     select: {
       startsAt: true,
+      endsAt:true,
       projectDescription: true,
       budgetRange: true,
       timeline: true,
@@ -181,10 +182,37 @@ async function sendBookingEmails(bookingId: string): Promise<void> {
     when,
     timezone: booking.consultant.timezone,
   };
+    // One event per recipient: each sees the other person's name in the title.
+  const clientEvent: CalendarEvent = {
+    uid: `booking-${bookingId}-client@calyx.chrisliampas.dev`,
+    title: `${booking.sessionType.title} with ${booking.consultant.name}`,
+    description:
+      "Booked through Calyx. To change or cancel, reply to your confirmation email.",
+    startsAt: booking.startsAt,
+    endsAt: booking.endsAt,
+  };
 
-  const clientEmail = clientConfirmationEmail(shared);
+  const consultantEvent: CalendarEvent = {
+    uid: `booking-${bookingId}-consultant@calyx.chrisliampas.dev`,
+    title: `${booking.sessionType.title} with ${booking.client.name}`,
+    description: [
+      `Client: ${booking.client.name} <${booking.client.email}>`,
+      `Budget: ${booking.budgetRange}`,
+      `Timeline: ${booking.timeline}`,
+      ``,
+      `Project:`,
+      booking.projectDescription,
+    ].join("\n"),
+    startsAt: booking.startsAt,
+    endsAt: booking.endsAt,
+  };
+
+    const clientEmail = clientConfirmationEmail({...shared,
+    calendarUrl: googleCalendarUrl(clientEvent),
+  });
   const consultantEmail = consultantNotificationEmail({
     ...shared,
+    calendarUrl: googleCalendarUrl(consultantEvent),
     clientEmail: booking.client.email,
     projectDescription: booking.projectDescription,
     budgetRange: booking.budgetRange,
@@ -199,6 +227,7 @@ async function sendBookingEmails(bookingId: string): Promise<void> {
       subject: clientEmail.subject,
       html: clientEmail.html,
       text: clientEmail.text,
+      attachments: [{ filename: "invite.ics", content: Buffer.from(icsFile(clientEvent)) },],
     }),
     resend.emails.send({
       from: EMAIL_FROM,
@@ -207,6 +236,7 @@ async function sendBookingEmails(bookingId: string): Promise<void> {
       subject: consultantEmail.subject,
       html: consultantEmail.html,
       text: consultantEmail.text,
+      attachments: [{ filename: "invite.ics", content: Buffer.from(icsFile(consultantEvent)) },],
     }),
   ]);
 

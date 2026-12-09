@@ -1,7 +1,16 @@
 import { clientCancellationEmail } from "@/lib/emails/booking-cancelled";
 import { clientConfirmationEmail, consultantNotificationEmail } from "@/lib/emails/booking-confirmed";
-
+import { googleCalendarUrl, icsFile, type CalendarEvent } from "@/lib/calendar";
 // Sample data only. Never real bookings.
+
+const SAMPLE_CALENDAR_URL = googleCalendarUrl({
+  uid: "preview@calyx.chrisliampas.dev",
+  title: "Discovery call with Chris L",
+  description: "Preview event.",
+  startsAt: new Date("2026-12-14T08:00:00Z"),
+  endsAt: new Date("2026-12-14T09:00:00Z"),
+});
+
 const SAMPLES = {
   cancelled: () =>
     clientCancellationEmail({
@@ -18,6 +27,7 @@ const SAMPLES = {
       sessionTitle: "Discovery call",
       when: "Monday 14 December at 10:00",
       timezone: "Europe/Athens",
+      calendarUrl: SAMPLE_CALENDAR_URL,
     }),
   "new-booking": () =>
     consultantNotificationEmail({
@@ -30,6 +40,7 @@ const SAMPLES = {
       projectDescription: "A booking flow for my studio.\nNeeds Stripe payments and a calendar.",
       budgetRange: "1,000–5,000 EUR",
       timeline: "Within a month",
+      calendarUrl: SAMPLE_CALENDAR_URL,
     }),
 };
 

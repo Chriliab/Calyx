@@ -1,5 +1,14 @@
 import { escapeHtml } from "./escape-html";
-import { EMAIL_COLORS as C, detailsTable, emailLayout } from "./layout";
+import {
+  APP_URL,
+  EMAIL_COLORS as C,
+  button,
+  detailsTable,
+  emailLayout,
+  heading,
+  statusLine,
+  whenBlock,
+} from "./layout";
 
 type ConfirmationData = {
   consultantName: string;
@@ -7,6 +16,7 @@ type ConfirmationData = {
   sessionTitle: string;
   when: string; // already formatted in the consultant's timezone
   timezone: string;
+  calendarUrl: string; // Google Calendar link for this recipient's event
 };
 
 type NotificationData = ConfirmationData & {
@@ -16,19 +26,22 @@ type NotificationData = ConfirmationData & {
   timeline: string;
 };
 
+const ICS_NOTE = `<p style="margin:8px 0 0; font-size:13px; color:${C.muted};">Apple Calendar, Outlook or another app? Open the attached <strong>invite.ics</strong>.</p>`;
+
 export function clientConfirmationEmail(data: ConfirmationData) {
   const subject = `Booking confirmed — ${data.sessionTitle}`;
 
   const content = `
-    <p style="margin:0 0 8px; font-size:13px; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; color:${C.accent};">Booking confirmed</p>
-    <h1 style="margin:0 0 16px; font-size:22px; line-height:1.3; color:${C.ink};">You're booked</h1>
+    ${statusLine("Booking confirmed", C.accent)}
+    ${heading("You're booked")}
     <p style="margin:0 0 12px;">Hi ${escapeHtml(data.clientName)},</p>
-    <p style="margin:0;">Your call with ${escapeHtml(data.consultantName)} is confirmed. Here are the details:</p>
+    <p style="margin:0;">Your call with ${escapeHtml(data.consultantName)} is confirmed.</p>
+    ${whenBlock(data.when, data.timezone)}
+    ${button(data.calendarUrl, "Add to Google Calendar")}
+    ${ICS_NOTE}
     ${detailsTable([
       ["Session", data.sessionTitle],
       ["With", data.consultantName],
-      ["When", data.when],
-      ["Time zone", data.timezone],
     ])}
     <p style="margin:0;">To change or cancel, reply to this email and your message goes straight to ${escapeHtml(data.consultantName)}.</p>
   `;
@@ -36,6 +49,7 @@ export function clientConfirmationEmail(data: ConfirmationData) {
   const html = emailLayout({
     preheader: `Your call with ${data.consultantName} is confirmed for ${data.when}.`,
     content,
+    footerNote: "You received this email because you booked a call through Calyx.",
   });
 
   const text = [
@@ -45,6 +59,9 @@ export function clientConfirmationEmail(data: ConfirmationData) {
     ``,
     `Your ${data.sessionTitle} with ${data.consultantName} is confirmed for:`,
     `${data.when} (${data.timezone})`,
+    ``,
+    `Add to Google Calendar: ${data.calendarUrl}`,
+    `Other calendar apps: open the attached invite.ics.`,
     ``,
     `To change or cancel, reply to this email and your message goes straight to ${data.consultantName}.`,
   ].join("\n");
@@ -56,22 +73,26 @@ export function consultantNotificationEmail(data: NotificationData) {
   const subject = `New booking — ${data.when}`;
 
   const content = `
-    <p style="margin:0 0 8px; font-size:13px; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; color:${C.accent};">New booking</p>
-    <h1 style="margin:0 0 4px; font-size:22px; line-height:1.3; color:${C.ink};">${escapeHtml(data.when)}</h1>
-    <p style="margin:0; font-size:14px; color:${C.muted};">${escapeHtml(data.sessionTitle)} · ${escapeHtml(data.timezone)}</p>
+    ${statusLine("New booking", C.accent)}
+    ${heading(`${data.clientName} booked a call`)}
+    ${whenBlock(data.when, data.timezone)}
     ${detailsTable([
-      ["Client", data.clientName],
+      ["Session", data.sessionTitle],
       ["Email", data.clientEmail],
       ["Budget", data.budgetRange],
       ["Timeline", data.timeline],
     ])}
-    <p style="margin:0 0 6px; font-size:14px; color:${C.muted};">Project</p>
-    <p style="margin:0; white-space:pre-wrap; word-break:break-word;">${escapeHtml(data.projectDescription)}</p>
+    <p style="margin:0 0 8px; font-size:14px; color:${C.muted};">Project</p>
+    <div style="background:${C.canvas}; border-radius:10px; padding:16px 20px; white-space:pre-wrap; word-break:break-word;">${escapeHtml(data.projectDescription)}</div>
+    ${button(`${APP_URL}/dashboard`, "Open dashboard")}
+    ${button(data.calendarUrl, "Add to Google Calendar", "secondary")}
+    ${ICS_NOTE}
   `;
 
   const html = emailLayout({
     preheader: `${data.clientName} booked ${data.sessionTitle} for ${data.when}.`,
     content,
+    footerNote: "You received this email because someone booked a call with you on Calyx.",
   });
 
   const text = [
@@ -86,6 +107,10 @@ export function consultantNotificationEmail(data: NotificationData) {
     ``,
     `Budget: ${data.budgetRange}`,
     `Timeline: ${data.timeline}`,
+    ``,
+    `Open your dashboard: ${APP_URL}/dashboard`,
+    `Add to Google Calendar: ${data.calendarUrl}`,
+    `Other calendar apps: open the attached invite.ics.`,
   ].join("\n");
 
   return { subject, html, text };
