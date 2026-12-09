@@ -1,5 +1,11 @@
 import { escapeHtml } from "./escape-html";
-import { EMAIL_COLORS as C, detailsTable, emailLayout } from "./layout";
+import {
+  EMAIL_COLORS as C,
+  detailsTable,
+  emailLayout,
+  heading,
+  statusLine,
+} from "./layout";
 
 type CancellationData = {
   clientName: string;
@@ -13,8 +19,8 @@ export function clientCancellationEmail(data: CancellationData) {
   const subject = `Booking cancelled — ${data.sessionTitle}`;
 
   const content = `
-    <p style="margin:0 0 8px; font-size:13px; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; color:${C.danger};">Booking cancelled</p>
-    <h1 style="margin:0 0 16px; font-size:22px; line-height:1.3; color:${C.ink};">Your booking has been cancelled</h1>
+    ${statusLine("Booking cancelled", C.danger)}
+    ${heading("Your booking has been cancelled")}
     <p style="margin:0 0 12px;">Hi ${escapeHtml(data.clientName)},</p>
     <p style="margin:0;">${escapeHtml(data.consultantName)} has cancelled your booking. These were the details:</p>
     ${detailsTable([
@@ -29,6 +35,7 @@ export function clientCancellationEmail(data: CancellationData) {
   const html = emailLayout({
     preheader: `${data.consultantName} has cancelled your booking on ${data.when}.`,
     content,
+    footerNote: "You received this email because you booked a call through Calyx.",
   });
 
   const text = [
