@@ -16,11 +16,13 @@ type Props = {
 
 type FieldErrors = Partial<Record<string, string[]>>;
 
+const INPUT =
+  "w-full rounded-md border border-field bg-surface px-3 py-2.5 text-ink transition-colors aria-[invalid=true]:border-danger";
+
 export function BookingForm({ slug, startsAt, heading, time }: Props) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -46,6 +48,7 @@ export function BookingForm({ slug, startsAt, heading, time }: Props) {
 
     setErrors({});
     setIsSubmitting(true);
+    let isRedirecting = false;
 
     try {
       const response = await fetch("/api/bookings", {
@@ -53,6 +56,7 @@ export function BookingForm({ slug, startsAt, heading, time }: Props) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(parsed.data),
       });
+
       if (response.status === 429) {
         setFormError("Too many attempts. Please wait a few minutes and try again.");
         return;
@@ -68,93 +72,120 @@ export function BookingForm({ slug, startsAt, heading, time }: Props) {
       const data = await response.json();
       if (typeof data.url !== "string") throw new Error("No checkout URL");
 
+      isRedirecting = true;
       window.location.assign(data.url);
-      return;
-
     } catch {
       setFormError("Something went wrong. Please try again.");
     } finally {
-      setIsSubmitting(false);
+      // While the browser leaves for Stripe, keep the button disabled so it can't be clicked twice.
+      if (!isRedirecting) setIsSubmitting(false);
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-10 space-y-5">
-      <div className="rounded-lg border border-neutral-700 p-4">
-        <p className="text-sm text-neutral-400">Selected</p>
-        <p className="mt-1 font-medium">
+    <form
+      onSubmit={handleSubmit}
+      aria-labelledby="booking-form-title"
+      className="mt-12 border-t border-line pt-10"
+    >
+      <h2
+        id="booking-form-title"
+        className="text-xl font-semibold tracking-tight text-ink"
+      >
+        Your details
+      </h2>
+      <p className="mt-1 text-sm text-muted">
+        The consultant reads this before the call.
+      </p>
+
+      <div className="mt-6 rounded-lg border border-accent/40 bg-accent/10 px-4 py-3">
+        <p className="text-sm text-muted">Selected time</p>
+        <p className="mt-0.5 font-medium text-ink">
           {heading} at {time}
         </p>
       </div>
 
-      <Field label="Your name" error={errors.name}>
-        <input
-          name="name"
-          type="text"
-          maxLength={100}
-          required
-          className="w-full rounded-md border border-neutral-700 bg-transparent px-3 py-2"
-        />
-      </Field>
+      <div className="mt-6 space-y-5">
+        <Field name="name" label="Your name" error={errors.name}>
+          <input
+            {...fieldProps("name", errors.name)}
+            type="text"
+            autoComplete="name"
+            maxLength={100}
+            required
+            className={INPUT}
+          />
+        </Field>
 
-      <Field label="Email" error={errors.email}>
-        <input
-          name="email"
-          type="email"
-          maxLength={254}
-          required
-          className="w-full rounded-md border border-neutral-700 bg-transparent px-3 py-2"
-        />
-      </Field>
+        <Field name="email" label="Email" error={errors.email}>
+          <input
+            {...fieldProps("email", errors.email)}
+            type="email"
+            autoComplete="email"
+            maxLength={254}
+            required
+            className={INPUT}
+          />
+        </Field>
 
-      <Field label="What's the project?" error={errors.projectDescription}>
-        <textarea
+        <Field
           name="projectDescription"
-          rows={4}
-          maxLength={2000}
-          required
-          className="w-full rounded-md border border-neutral-700 bg-transparent px-3 py-2"
-        />
-      </Field>
-
-      <Field label="Budget range" error={errors.budgetRange}>
-        <select
-          name="budgetRange"
-          required
-          defaultValue=""
-          className="w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2"
+          label="What's the project?"
+          error={errors.projectDescription}
         >
-          <option value="" disabled>
-            Select…
-          </option>
-          {BUDGET_RANGES.map((value) => (
-            <option key={value} value={value}>
-              {value}
-            </option>
-          ))}
-        </select>
-      </Field>
+          <textarea
+            {...fieldProps("projectDescription", errors.projectDescription)}
+            rows={4}
+            maxLength={2000}
+            required
+            className={`${INPUT} resize-y`}
+          />
+        </Field>
 
-      <Field label="Timeline" error={errors.timeline}>
-        <select
-          name="timeline"
-          required
-          defaultValue=""
-          className="w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2"
-        >
-          <option value="" disabled>
-            Select…
-          </option>
-          {TIMELINES.map((value) => (
-            <option key={value} value={value}>
-              {value}
-            </option>
-          ))}
-        </select>
-      </Field>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field name="budgetRange" label="Budget range" error={errors.budgetRange}>
+            <select
+              {...fieldProps("budgetRange", errors.budgetRange)}
+              required
+              defaultValue=""
+              className={INPUT}
+            >
+              <option value="" disabled>
+                Select…
+              </option>
+              {BUDGET_RANGES.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </Field>
+
+          <Field name="timeline" label="Timeline" error={errors.timeline}>
+            <select
+              {...fieldProps("timeline", errors.timeline)}
+              required
+              defaultValue=""
+              className={INPUT}
+            >
+              <option value="" disabled>
+                Select…
+              </option>
+              {TIMELINES.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
+      </div>
 
       {formError && (
-        <p className="text-sm text-red-400" role="alert">
+        <p
+          role="alert"
+          className="mt-6 rounded-md border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger"
+        >
           {formError}
         </p>
       )}
@@ -162,30 +193,58 @@ export function BookingForm({ slug, startsAt, heading, time }: Props) {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full rounded-md bg-blue-600 px-4 py-2.5 font-medium text-white disabled:opacity-50"
+        className="mt-6 w-full rounded-md bg-accent px-4 py-3 font-medium text-on-accent transition-colors hover:bg-accent/90 disabled:cursor-wait disabled:opacity-60"
       >
-        {isSubmitting ? "Submitting…" : "Request this time"}
+        {isSubmitting ? "Holding your time…" : "Continue to payment"}
       </button>
+      <p className="mt-3 text-center text-xs text-muted">
+        You&apos;ll pay on Stripe&apos;s secure page. Your time is held for 30
+        minutes while you do.
+      </p>
     </form>
   );
 }
 
+/** The id that links a field's label, input and error message. */
+function fieldId(name: string) {
+  return `booking-${name}`;
+}
+
+/** Connects an input to its label and error message, so screen readers announce both. */
+function fieldProps(name: string, error?: string[]) {
+  return {
+    id: fieldId(name),
+    name,
+    "aria-invalid": error ? true : undefined,
+    "aria-describedby": error ? `${fieldId(name)}-error` : undefined,
+  };
+}
+
 function Field({
+  name,
   label,
   error,
   children,
 }: {
+  name: string;
   label: string;
   error?: string[];
   children: React.ReactNode;
 }) {
   return (
-    <label className="block">
-      <span className="mb-1.5 block text-sm text-neutral-300">{label}</span>
+    <div>
+      <label
+        htmlFor={fieldId(name)}
+        className="mb-1.5 block text-sm font-medium text-ink"
+      >
+        {label}
+      </label>
       {children}
       {error && (
-        <span className="mt-1 block text-sm text-red-400">{error[0]}</span>
+        <p id={`${fieldId(name)}-error`} className="mt-1.5 text-sm text-danger">
+          {error[0]}
+        </p>
       )}
-    </label>
+    </div>
   );
 }
