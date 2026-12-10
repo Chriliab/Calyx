@@ -1,7 +1,4 @@
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
-
-/** Routes only a signed-in consultant may reach. Everything else is public. */
-const isProtectedRoute = createRouteMatcher(["/dashboard(.*)"]);
+import { clerkMiddleware } from "@clerk/nextjs/server";
 
 /**
  * Origins allowed to use sessions — rejects tokens issued to any other site.
@@ -12,14 +9,12 @@ const appUrl = process.env.NEXT_PUBLIC_APP_URL;
 const authorizedParties =
   process.env.VERCEL_ENV === "production" && appUrl ? [appUrl] : undefined;
 
-export default clerkMiddleware(
-  async (auth, request) => {
-    if (isProtectedRoute(request)) {
-      await auth.protect();
-    }
-  },
-  { authorizedParties },
-);
+/**
+ * Reads the Clerk session on every request, so pages and actions can call auth().
+ * It doesn't decide who may see what: every protected page, layout and server
+ * action checks the session itself with auth.protect(), as Clerk recommends.
+ */
+export default clerkMiddleware({ authorizedParties });
 
 export const config = {
   matcher: [
