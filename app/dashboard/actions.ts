@@ -11,9 +11,10 @@ import {
 const bookingIdSchema = z.string().min(1).max(64);
 
 export async function cancelBooking(bookingId: unknown): Promise<CancelResult> {
-  const { userId } = await auth();
-  if (!userId) return { ok: false };
-
+  // Server actions are called by ID, not by URL, so no route rule ever covers them.
+  // This check is the one that protects it.
+  const { userId } = await auth.protect();
+  
   const parsed = bookingIdSchema.safeParse(bookingId);
   if (!parsed.success) return { ok: false };
 

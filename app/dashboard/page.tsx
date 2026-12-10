@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 import { getConsultantForUser } from "@/server/consultants";
 import { getUpcomingBookings } from "@/server/dashboard";
@@ -7,9 +6,8 @@ import { BookingList } from "./BookingList";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 
 export default async function DashboardPage() {
-  // Second gate: never rely on the proxy alone.
-  const { userId } = await auth();
-  if (!userId) redirect("/sign-in");
+  // Each protected page checks the session itself. Signed-out visitors go to sign-in.
+  const { userId } = await auth.protect();
 
   const consultant = await getConsultantForUser(userId);
 
