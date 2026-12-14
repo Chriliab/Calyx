@@ -1,17 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans, Instrument_Serif } from "next/font/google";
+import { Commissioner, Literata } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { themeScript } from "@/lib/theme";
 import "./globals.css";
 
-const sans = Instrument_Sans({
-  subsets: ["latin"],
+const sans = Commissioner({
+  subsets: ["latin", "greek"],
   variable: "--font-sans",
 });
 
 /** Used only for italic emphasis in headlines. */
-const serif = Instrument_Serif({
-  subsets: ["latin"],
+const serif = Literata({
+  subsets: ["latin", "greek"],
   weight: "400",
   style: "italic",
   variable: "--font-serif",

@@ -20,9 +20,9 @@ function font(file: string) {
 export default async function OpenGraphImage() {
   const [logo, sans400, sans600, serifItalic] = await Promise.all([
     logoDataUrl(),
-    font("instrument-sans/files/instrument-sans-latin-400-normal.woff"),
-    font("instrument-sans/files/instrument-sans-latin-600-normal.woff"),
-    font("instrument-serif/files/instrument-serif-latin-400-italic.woff"),
+    font("commissioner/files/commissioner-latin-400-normal.woff"),
+    font("commissioner/files/commissioner-latin-600-normal.woff"),
+    font("literata/files/literata-latin-400-italic.woff"),
   ]);
 
   return new ImageResponse(
@@ -37,7 +37,7 @@ export default async function OpenGraphImage() {
           padding: 80,
           background: CANVAS,
           color: INK,
-          fontFamily: "Instrument Sans",
+          fontFamily: "Commissioner",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
@@ -61,7 +61,7 @@ export default async function OpenGraphImage() {
           >
             <span
               style={{
-                fontFamily: "Instrument Serif",
+                fontFamily: "Literata",
                 fontStyle: "italic",
                 fontWeight: 400,
                 fontSize: 92,
@@ -83,9 +83,9 @@ export default async function OpenGraphImage() {
     {
       ...size,
       fonts: [
-        { name: "Instrument Sans", data: sans400, weight: 400, style: "normal" },
-        { name: "Instrument Sans", data: sans600, weight: 600, style: "normal" },
-        { name: "Instrument Serif", data: serifItalic, weight: 400, style: "italic" },
+        { name: "Commissioner", data: sans400, weight: 400, style: "normal" },
+        { name: "Commissioner", data: sans600, weight: 600, style: "normal" },
+        { name: "Literata", data: serifItalic, weight: 400, style: "italic" },
       ],
     },
   );
