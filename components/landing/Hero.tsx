@@ -4,7 +4,7 @@ import { DEMO_BOOKING_PATH } from "@/lib/demo";
 export function Hero() {
   return (
     <section className="mx-auto w-full max-w-5xl px-6 pb-20 pt-16 sm:pt-24">
-      <p className="text-sm font-medium text-accent">
+      <p className="text-base font-medium text-accent sm:text-lg">
         Booking for freelance consultants
       </p>
 
