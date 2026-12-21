@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 
 const REPO_URL = "https://github.com/Chriliab/Calyx";
 

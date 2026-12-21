@@ -11,7 +11,7 @@ export default async function DashboardLayout({
 
   return (
     <div className="flex min-h-screen flex-col">
-      <SiteHeader showNav={false} actions={<UserButton />} />
+      <SiteHeader showNav={false} showLanguageSwitch={false} actions={<UserButton />} />
       <div className="flex-1">{children}</div>
     </div>
   );

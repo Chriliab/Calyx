@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
 import { getBookingProfile, getSlotsForRange } from "@/server/availability";
 import { formatPrice, weekRangeUtc } from "@/lib/display";
@@ -47,7 +47,7 @@ export default async function BookingPage({
         <p className="mt-6 text-sm text-muted">
           Questions about booking or payment?{" "}
           <Link
-            href="/#questions"
+           href={{ pathname: "/", hash: "questions" }}
             className="font-medium text-accent underline-offset-4 hover:underline"
           >
             Read the FAQ

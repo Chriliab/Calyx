@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { auth } from "@clerk/nextjs/server";
 import { getConsultantForUser } from "@/server/consultants";
 import { getUpcomingBookings } from "@/server/dashboard";

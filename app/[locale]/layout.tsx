@@ -7,6 +7,7 @@ import { setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { themeScript } from "@/lib/theme";
 import "../globals.css";
+import { InlineScript } from "@/components/InlineScript";
 
 const sans = Commissioner({
   subsets: ["latin", "greek"],
@@ -61,7 +62,7 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <InlineScript html={themeScript} />
       </head>
       <body className="antialiased">
         <ClerkProvider>

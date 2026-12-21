@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function SignInPage() {
   return (
     <div className="flex min-h-screen flex-col">
-      <SiteHeader showNav={false} />
+      <SiteHeader showNav={false} showLanguageSwitch={false} />
       <main className="flex flex-1 items-center justify-center px-6 pb-20">
         <Suspense>
           <SignIn />
